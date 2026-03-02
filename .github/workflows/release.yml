@@ -5,8 +5,15 @@ on:
     tags:
       - "v*"
 
+
+permissions:
+  contents: write
+
 jobs:
   build:
+    permissions:
+      contents: read
+
     strategy:
       fail-fast: false
       matrix:
@@ -24,28 +31,23 @@ jobs:
         uses: geode-sdk/build-geode-mod@main
         with:
           target: ${{ matrix.config.target }}
+
           combine: true
 
   package-and-release:
     needs: build
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
 
     steps:
-
       - name: Combine builds into one .geode
         id: combine
         uses: geode-sdk/build-geode-mod/combine@main
         
-      - name: Rename output
-        shell: bash
-        run: |
-          mkdir -p output
-
-          cp "${{ steps.combine.outputs.build-output }}"/*.geode "output/antiprime.autobuild.geode"
-
       - name: Upload combined release
         uses: softprops/action-gh-release@v2
         with:
-          files: output/antiprime.autobuild.geode
+          files: ${{ steps.combine.outputs.build-output }}/*.geode
           tag_name: ${{ github.ref_name }}
           name: ${{ github.ref_name }}
