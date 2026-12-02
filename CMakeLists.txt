@@ -20,6 +20,8 @@ else()
     message(STATUS "Found Geode: $ENV{GEODE_SDK}")
 endif()
 
+# Worm uses fmt through Geode's headers. clang-cl can build it without module scanning.
+option(FMT_MODULE "Build the optional fmt C++ module" OFF)
 add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
 
 setup_geode_mod(${PROJECT_NAME})
